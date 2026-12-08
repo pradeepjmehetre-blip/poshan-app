@@ -74,6 +74,40 @@ td input,td select{width:100%;border:0;text-align:center;padding:3px;font-size:1
   .printSign{display:flex!important; justify-content:space-between!important; margin-top:25px!important; font-size:13px!important; text-align:center!important; page-break-inside:avoid!important}
 }
 </style></head><body class="portrait">
+  <!-- LICENSE LOCK -->
+<div id="licenseBox" style="position:fixed;inset:0;background:#0f172a;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:white;padding:25px;border-radius:16px;width:100%;max-width:380px;text-align:center;">
+    <h2>🍎 Poshan App</h2>
+    <p>₹299 / वर्ष - Subscription आवश्यक आहे</p>
+    <input id="licKey" placeholder="License Key टाका" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:10px 0;">
+    <button onclick="checkLicense()" style="width:100%;padding:12px;background:#16a34a;color:white;border:none;border-radius:8px;font-weight:bold;">Activate करा</button>
+    <p style="font-size:13px;margin-top:12px;">Key साठी संपर्क: Pradeep Sir</p>
+    <p id="licMsg" style="color:red;font-size:13px;"></p>
+  </div>
+</div>
+<script>
+const VALID_KEYS = ["POSHAN-JALNA-299-2026-A1","POSHAN-JALNA-299-2026-B2","POSHAN-JALNA-299-2026-C3","POSHAN-JALNA-299-2026-D4","POSHAN-JALNA-299-2026-E5"];
+function checkLicense(){
+  let k = document.getElementById('licKey').value.trim().toUpperCase();
+  if(VALID_KEYS.includes(k)){
+    localStorage.setItem('poshan_lic', k);
+    localStorage.setItem('poshan_expiry', Date.now() + 365*24*60*60*1000);
+    document.getElementById('licenseBox').style.display='none';
+    alert('Activated! 1 वर्षासाठी चालू झालं');
+  } else {
+    document.getElementById('licMsg').innerText = 'चुकीची Key आहे. ₹299 भरून Key घ्या.';
+  }
+}
+// आधीपासून Activate आहे का + Expiry संपली का ते बघ
+let saved = localStorage.getItem('poshan_lic');
+let exp = localStorage.getItem('poshan_expiry');
+if(saved && VALID_KEYS.includes(saved) && exp && Date.now() < Number(exp)){
+  document.getElementById('licenseBox').style.display='none';
+}
+// Copy / Right Click बंद
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('copy', e => e.preventDefault());
+</script>
   
 <div id="loginScreen" style="max-width:400px;margin:50px auto;background:#fff;padding:20px;border:2px solid #000;text-align:center">
   <h2>पोषण आहार - Login</h2>
