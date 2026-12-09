@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html<!DOCTYPE html>
 <html lang="mr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title> माझी शाळा पोषण आहार </title>
 <link rel="icon" href="icon-512.png">
@@ -76,41 +76,57 @@ td input,td select{width:100%;border:0;text-align:center;padding:3px;font-size:1
   .printSign{display:flex!important; justify-content:space-between!important; margin-top:25px!important; font-size:13px!important; text-align:center!important; page-break-inside:avoid!important}
 }
 </style></head><body class="portrait">
-  <!-- LICENSE LOCK -->
 <div id="licenseBox" style="position:fixed;inset:0;background:#0f172a;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;">
   <div style="background:white;padding:25px;border-radius:16px;width:100%;max-width:380px;text-align:center;">
     <h2>🍎 Poshan App</h2>
     <p>₹299 / वर्ष - Subscription आवश्यक आहे</p>
     <input id="licKey" placeholder="License Key टाका" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:10px 0;">
     <button onclick="checkLicense()" style="width:100%;padding:12px;background:#16a34a;color:white;border:none;border-radius:8px;font-weight:bold;">Activate करा</button>
-<p style="font-size:13px;margin-top:12px;">Key साठी संपर्क: 8275331668 Pradeep Sir </a></p>
+    <p style="font-size:13px;margin-top:12px;">Key साठी संपर्क: 8275331668 Pradeep Sir</p>
     <p id="licMsg" style="color:red;font-size:13px;"></p>
   </div>
 </div>
 <script>
-const VALID_KEYS = ["POSHAN-JALNA-299-2026-A1","POSHAN-JALNA-299-2026-B2","POSHAN-JALNA-299-2026-C3","POSHAN-JALNA-299-2026-D4","POSHAN-JALNA-299-2026-E5"];
-function checkLicense(){
-  let k = document.getElementById('licKey').value.trim().toUpperCase();
-  if(VALID_KEYS.includes(k)){
-    localStorage.setItem('poshan_lic', k);
-    localStorage.setItem('poshan_expiry', Date.now() + 365*24*60*60*1000);
+// ===== SECURE - 1. LICENSE HASH, 6. COPY BLOCK =====
+const VALID_HASHES = [
+"86f82cd0e231bedc6c796cb4e41819b94b4830f149f4a3dfd1f39a18f814f14d",
+"f6064dc6c86d503d797e17aa891fbad5ad3931e2cd7b5e8c3b1a136a2390c8c1",
+"2041074c79c107cf361e94461e5d16bbf126716d62501050eb4fbf0572a29c90",
+"08e5d747cb939a969933525a9392f17b381ff0dab58ee5d32754312dfc0c4d81",
+"cb20802f761f021c2fa4592edfa3b00eb2cef44a6e7c9831a4c84961e8dcca72"
+];
+async function sha256(t){
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+async function checkLicense(){
+  let k=document.getElementById('licKey').value.trim().toUpperCase();
+  let h=await sha256(k);
+  if(VALID_HASHES.includes(h)){
+    localStorage.setItem('poshan_lic',h);
+    localStorage.setItem('poshan_expiry',Date.now()+365*24*60*60*1000);
     document.getElementById('licenseBox').style.display='none';
     alert('Activated! 1 वर्षासाठी चालू झालं');
   } else {
-    document.getElementById('licMsg').innerText = 'चुकीची Key आहे. ₹299 भरून Key घ्या.';
+    document.getElementById('licMsg').innerText='चुकीची Key आहे. ₹299 भरून Key घ्या.';
   }
 }
-// आधीपासून Activate आहे का + Expiry संपली का ते बघ
-let saved = localStorage.getItem('poshan_lic');
-let exp = localStorage.getItem('poshan_expiry');
-if(saved && VALID_KEYS.includes(saved) && exp && Date.now() < Number(exp)){
-  document.getElementById('licenseBox').style.display='none';
-}
-// Copy / Right Click बंद
-document.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('copy', e => e.preventDefault());
+(function(){
+  let saved=localStorage.getItem('poshan_lic');
+  let exp=localStorage.getItem('poshan_expiry');
+  if(saved && VALID_HASHES.includes(saved) && exp && Date.now()<Number(exp)){
+    document.getElementById('licenseBox').style.display='none';
+  }
+})();
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('copy',e=>e.preventDefault());
+document.addEventListener('cut',e=>e.preventDefault());
+document.addEventListener('selectstart',e=>{if(e.target.tagName!=='INPUT'&&e.target.tagName!=='TEXTAREA')e.preventDefault()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&['I','J','C'].includes(e.key.toUpperCase()))||(e.ctrlKey&&['U','S','P'].includes(e.key.toUpperCase())))e.preventDefault();
+});
 </script>
-  
+
 <div id="loginScreen" style="max-width:400px;margin:50px auto;background:#fff;padding:20px;border:2px solid #000;text-align:center">
   <h2>पोषण आहार - Login</h2>
   <div id="firebaseStatus" style="font-size:12px;color:#1565c0">🔄 Firebase जोडत आहे...</div>
@@ -129,7 +145,6 @@ document.addEventListener('copy', e => e.preventDefault());
   <input id="regPass" type="password" placeholder="Password ठेवा" style="width:90%;padding:10px;margin:5px"><br>
   <button onclick="registerSchool()" style="padding:10px 20px;background:#2e7d32;color:#fff;border:0;font-weight:bold">नोंदणी करा</button>
   <button onclick="showLogin()" style="padding:10px">परत</button>
- </div>
 </div>
 
 <div id="mainApp" style="display:none;">
@@ -221,22 +236,19 @@ document.getElementById('firebaseStatus').innerText = "✅ Firebase जोडल
 window._firebaseReady = true;
 </script>
 <script>
-  // ===== FIREBASE + LOCAL - MULTI SCHOOL LOGIN =====
 function showRegister(){ document.getElementById('loginScreen').style.display='none'; document.getElementById('registerScreen').style.display='block'; }
 function showLogin(){ document.getElementById('registerScreen').style.display='none'; document.getElementById('loginScreen').style.display='block'; }
-
 async function registerSchool(){
   let code=document.getElementById('regCode').value.trim().toUpperCase();
   let name=document.getElementById('regName').value.trim();
   let taluka=document.getElementById('regTaluka').value.trim();
-  let pass=document.getElementById('regPass').value.trim();
-  if(!code||!name||!pass){ alert('सगळी माहिती भरा'); return; }
-  // 1. Local पण ठेव - जुना Code चालू राहील
+  let passRaw=document.getElementById('regPass').value.trim();
+  if(!code||!name||!passRaw){ alert('सगळी माहिती भरा'); return; }
+  let pass=await sha256(passRaw);
   let all=JSON.parse(localStorage.getItem('allSchools')||'{}');
   if(all[code]){ alert('हा Code आधीच आहे'); return; }
   all[code]={name:name, taluka:taluka, pass:pass};
   localStorage.setItem('allSchools', JSON.stringify(all));
-  // 2. Firebase मध्ये पण टाक
   try{
     if(window._db){
       const {collection, doc, setDoc} = window._fb;
@@ -248,9 +260,9 @@ async function registerSchool(){
 }
 async function login(){
   let code=document.getElementById('schoolCode').value.trim().toUpperCase();
-  let pass=document.getElementById('schoolPass').value.trim();
+  let passRaw=document.getElementById('schoolPass').value.trim();
+  let pass=await sha256(passRaw);
   let all=JSON.parse(localStorage.getItem('allSchools')||'{}');
-  // आधी Firebase मधून बघ
   try{
     if(window._db){
       const {doc, getDoc} = window._fb;
@@ -267,7 +279,6 @@ async function login(){
       }
     }
   }catch(e){ console.log("Firebase login error", e); }
-  // Firebase नसेल तर जुना Local Login
   if(all[code] && all[code].pass===pass){
     localStorage.setItem('currentSchool', code);
     location.reload();
@@ -279,7 +290,6 @@ function getSchool(){
   let all=JSON.parse(localStorage.getItem('allSchools')||'{}');
   return all[code] || null;
 }
-// Firebase वरून डेटा आणा
 async function loadFromFirebase(code){
   try{
     if(!window._db) return;
@@ -292,7 +302,6 @@ async function loadFromFirebase(code){
     }
   }catch(e){ console.log("load error", e); }
 }
-// Firebase वर डेटा पाठवा
 async function saveToFirebase(){
   try{
     let code = localStorage.getItem('currentSchool');
@@ -332,7 +341,8 @@ let savedSets=JSON.parse(localStorage.getItem('poshanMenuSetsDays_'+_sc)||'null'
 function getMenuFor(day, weekday){ if(weekday==0) return ''; let w=getWeek(day); let set=(w==1||w==3||w==5)?'A':'B'; return menuSets[set][weekday]||''; }
 function buildMenuSetsUI(){ ['A','B'].forEach(set=>{ for(let wd=1; wd<=6; wd++){ let sel=document.getElementById(set+'-'+wd); sel.innerHTML=MENU_LIST.map(m=>`<option ${m==menuSets[set][wd]?'selected':''}>${m}</option>`).join(''); sel.onchange=()=>{ menuSets[set][wd]=sel.value; localStorage.setItem('poshanMenuSetsDays_'+(localStorage.getItem('currentSchool')||'MANEGAV'),JSON.stringify(menuSets)); render(); }; } }); }
 function changeClass(){ let cg=document.getElementById('classGroup').value; MENU = (cg=='6-8'? MENU_68 : MENU_15); document.getElementById('headClass').innerText = (cg=='6-8'? 'इ. 6 वी ते 8 वी' : 'इ. 1 ली ते 5 वी'); document.getElementById('headClass2').innerText = document.getElementById('headClass').innerText; document.getElementById('classLabel').innerText = (cg=='6-8'? 'इ ६ ते ८' : 'इ १ ते ५'); let rate = (cg=='6-8'? '3.88' : '2.59'); document.getElementById('perCost').value = rate; document.getElementById('rateShow').innerText = rate; document.getElementById('darShow').innerText = rate; localStorage.setItem('poshanClass_'+(localStorage.getItem('currentSchool')||'MANEGAV'),cg); render(); }
-const DEFAULT={open:[21.600,44.330,0.260,0.300,17.867,1.840,0.380,9.028,0.366,-5.9622,36.429,-2.257,2.430,5.5218,13.825,0.5568,2.430,0],recv:[200,11,3,5,9,20,7,3,7,3,7,0.4,0,0.4,18,0.5,0,0],recvByDate:{1:200},returnByDate:{},usnvar:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],returnBack:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],rows:{1:{pat:124,up:124},3:{pat:124,up:124},4:{pat:124,up:124},5:{pat:125,up:125},6:{pat:125,up:125},7:{pat:123,up:123},8:{pat:129,up:129},10:{pat:119,up:119},11:{pat:129,up:129},12:{pat:120,up:120},13:{pat:120,up:120},14:{pat:120,up:120},17:{pat:129,up:129},18:{pat:129,up:129},19:{pat:129,up:129},20:{pat:118,up:118},21:{pat:120,up:120},22:{pat:120,up:120},24:{pat:120,up:120},25:{pat:121,up:121},27:{pat:121,up:121},29:{pat:121,up:121},31:{pat:123,up:123}},workDays:23,cookDays:23};
+// ===== SECURE - 3. DEFAULT DATA 0 =====
+const DEFAULT={open:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],recv:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],recvByDate:{},returnByDate:{},usnvar:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],returnBack:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],rows:{},workDays:0,cookDays:0};
 let data=JSON.parse(localStorage.getItem('poshanDays_'+(localStorage.getItem('currentSchool')||'MANEGAV'))||'{}');if(!data['2026-7']){ data['2026-7']=JSON.parse(JSON.stringify(DEFAULT)); localStorage.setItem('poshanDays_'+(localStorage.getItem('currentSchool')||'MANEGAV'),JSON.stringify(data)); }
 function key(){return document.getElementById('classGroup').value+'-'+document.getElementById('year').value+'-'+document.getElementById('month').value}
 function prevKey(){let m=+document.getElementById('month').value,y=+document.getElementById('year').value; if(m==0){m=11;y--}else m--; return document.getElementById('classGroup').value+'-'+y+'-'+m}
@@ -345,10 +355,10 @@ function r3(v){ return Math.round(v*1000)/1000; }
 function calcStamp(){ let perCost=parseFloat(document.getElementById('perCost').value||2.59); let tUp=parseInt(document.getElementById('rUpTop').innerText||0); let total = tUp * perCost; let pV=parseFloat(document.getElementById('percVeg').value||40); let pF=parseFloat(document.getElementById('percFuel').value||31); let pP=parseFloat(document.getElementById('percPurak').value||29); document.getElementById('totalAnudan').innerText = total.toFixed(2); document.getElementById('amtTotal').innerText = Math.round(total); document.getElementById('amtVeg').innerText = Math.round(total * pV / 100); document.getElementById('amtFuel').innerText = Math.round(total * pF / 100); document.getElementById('amtPurak').innerText = Math.round(total * pP / 100); document.getElementById('rateShow').innerText = perCost; document.getElementById('darShow').innerText = perCost; document.getElementById('calcInfo').innerText = tUp + ' x ' + perCost + ' = ' + total.toFixed(2); if(document.getElementById('tatCount')) document.getElementById('tatCount').innerText = tUp; }
 function render(){
  let m=+document.getElementById('month').value,y=+document.getElementById('year').value,k=key();
- if(!data[k]){ let prevBal=calcPrevBalance(prevKey()); data[k]={open:prevBal||ITEMS.map(()=>0),recv:ITEMS.map(()=>0),recvByDate:{},returnByDate:{},usnvar:ITEMS.map(()=>0),returnBack:ITEMS.map(()=>0),rows:{},workDays:23,cookDays:23}; }
+ if(!data[k]){ let prevBal=calcPrevBalance(prevKey()); data[k]={open:prevBal||ITEMS.map(()=>0),recv:ITEMS.map(()=>0),recvByDate:{},returnByDate:{},usnvar:ITEMS.map(()=>0),returnBack:ITEMS.map(()=>0),rows:{},workDays:0,cookDays:0}; }
  let D=data[k]; if(!D.returnByDate) D.returnByDate={};
  let open=getOpen(y,m), perCost=parseFloat(document.getElementById('perCost').value||2.59);
- let sc=document.getElementById('school').value;Text=document.getElementById('school').value;
+ let sc=document.getElementById('school').value;
  document.querySelectorAll('.schoolName').forEach(el=>el.innerText=document.getElementById('school').value);
  let mName=document.getElementById('month').options[m].text; document.getElementById('mLabelTop').innerText=mName; document.getElementById('yearTop').innerText=y; document.getElementById('monthNameOnly').innerText=mName;
  let daysInMonth=new Date(y,m+1,0).getDate(); let calc=calcUsedAndDays(D,y,m), used=calc.used, days=calc.days, daysUp=calc.daysUp, tPat=0,tUp=0,tCost=0, workCount=0, cookCount=0;
@@ -439,11 +449,13 @@ function printBhag(id, mode){
   if(!bhagNo) bhagNo = id;
   let varg = '1-5';
   let cg = document.getElementById('classGroup');
-  if(cg && cg.value.includes('6')) {
-    varg = '6-8';
-  }
+  if(cg && cg.value.includes('6')) { varg = '6-8'; }
   let oldTitle = document.title;
-  document.title = 'प्रा शा मानेगाव खा ' + varg + ' भाग ' + bhagNo;
+  // ===== SECURE - 5. PRINT मध्ये शाळेचं नाव AUTO =====
+  let sCode = localStorage.getItem('currentSchool')||'';
+  let allS = JSON.parse(localStorage.getItem('allSchools')||'{}');
+  let fullName = (allS[sCode]&&allS[sCode].name) ? allS[sCode].name : sCode;
+  document.title = fullName + ' ' + varg + ' भाग ' + bhagNo;
   let old = document.getElementById('printModeStyle');
   if(old) old.remove();
   let st = document.createElement('style');
@@ -457,7 +469,6 @@ function printBhag(id, mode){
   window.onafterprint = function(){
     document.title = oldTitle;
     document.body.classList.remove('print-view1','print-view2','print-view3');
-    let cur = document.getElementById('view2').style.display;
   };
 }
 </script><script>
