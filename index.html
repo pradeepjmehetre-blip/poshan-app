@@ -1,8 +1,13 @@
 <!DOCTYPE html>
 <html lang="mr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title> माझी शाळा पोषण आहार </title>
+<link rel="icon" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1565c0">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif} body{margin:0;background:#f2f2f2;padding:6px}
 .page{background:#fff;max-width:1450px;margin:auto;padding:8px;border:2px solid #000}
@@ -47,7 +52,7 @@ td input,td select{width:100%;border:0;text-align:center;padding:3px;font-size:1
 @media print{
   .tabs,.c,.btn,.menuSet,.chart,#sign1{display:none!important}
   body{background:#fff!important;padding:0!important;margin:0!important}
-  .page{border:0!important; width:100%!important; max-width:none!important; padding:0!important; margin:0!important}
+  .page{border:0!important; width:100%!important; max-width:none!important; padding:0!important; margin:0!important; height:auto!important; box-shadow:none!important}
   body.print-view3 h2, body.print-view3 h3{display:none!important}
   body.print-view1 #view1{display:block!important}
   body.print-view1 #view2, body.print-view1 #view3{display:none!important}
@@ -57,64 +62,55 @@ td input,td select{width:100%;border:0;text-align:center;padding:3px;font-size:1
   body.print-view3 #view1, body.print-view3 #view2{display:none!important}
   .wrap{overflow:visible!important}
   #view1 table, #view2 table, #view3 table{min-width:0!important; width:100%!important}
-  .printSign{display:flex!important; justify-content:space-between!important; margin-top:25px!important; font-size:13px!important; text-align:center!important}
+  table{page-break-inside:auto!important}
+  tr{page-break-inside:avoid!important}
+  thead{display:table-header-group!important}
+  body.print-view1 #view1 table{font-size:13px!important}
+  body.print-view1 #view1 th, body.print-view1 #view1 td{padding:4px 2px!important; font-size:13px!important}
+  body.print-view2 #view2 table{font-size:10px!important}
+  body.print-view2 #view2 th, body.print-view2 #view2 td{padding:2px 1px!important; font-size:10px!important}
+  body.print-view3 .r3table{width:100%!important; min-width:0!important}
+  body.print-view3 .r3table th{font-size:10px!important; padding:3px 1px!important}
+  body.print-view3 .r3table td{font-size:10px!important; padding:2px 1px!important; height:18px!important}
+  .reportTop, .r3table, .calcBox{page-break-inside:avoid}
+  .printSign{display:flex!important; justify-content:space-between!important; margin-top:25px!important; font-size:13px!important; text-align:center!important; page-break-inside:avoid!important}
 }
 </style></head><body class="portrait">
+  <!-- LICENSE LOCK -->
 <div id="licenseBox" style="position:fixed;inset:0;background:#0f172a;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;">
   <div style="background:white;padding:25px;border-radius:16px;width:100%;max-width:380px;text-align:center;">
-    <h2>🍎 Poshan App - SECURE</h2>
-    <p>Subscription आवश्यक आहे</p>
+    <h2>🍎 Poshan App</h2>
+    <p>₹299 / वर्ष - Subscription आवश्यक आहे</p>
     <input id="licKey" placeholder="License Key टाका" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:10px 0;">
     <button onclick="checkLicense()" style="width:100%;padding:12px;background:#16a34a;color:white;border:none;border-radius:8px;font-weight:bold;">Activate करा</button>
-    <p style="font-size:13px;margin-top:12px;">Key साठी संपर्क: mo no 8275331668 Pradeep Sir</p>
+<p style="font-size:13px;margin-top:12px;">Key साठी संपर्क: 8275331668 Pradeep Sir </a></p>
     <p id="licMsg" style="color:red;font-size:13px;"></p>
   </div>
 </div>
 <script>
-async function hashKey(k){
-  let buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(k));
-  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
-}
-function simpleHash(k){
-  let h = 0;
-  for(let i=0;i<k.length;i++){ h = (h*31 + k.charCodeAt(i)) % 1000000007; }
-  return h;
-}
-const VALID_HASHES = [790997132, 790073643, 767660357, 152754018, 152754050];
-
-async function checkLicense(){
+const VALID_KEYS = ["POSHAN-JALNA-299-2026-A1","POSHAN-JALNA-299-2026-B2","POSHAN-JALNA-299-2026-C3","POSHAN-JALNA-299-2026-D4","POSHAN-JALNA-299-2026-E5"];
+function checkLicense(){
   let k = document.getElementById('licKey').value.trim().toUpperCase();
-  let h = simpleHash(k);
-  if(VALID_HASHES.includes(h)){
-    localStorage.setItem('poshan_lic', h);
+  if(VALID_KEYS.includes(k)){
+    localStorage.setItem('poshan_lic', k);
     localStorage.setItem('poshan_expiry', Date.now() + 365*24*60*60*1000);
     document.getElementById('licenseBox').style.display='none';
     alert('Activated! 1 वर्षासाठी चालू झालं');
   } else {
-    document.getElementById('licMsg').innerText = 'चुकीची Key आहे.';
+    document.getElementById('licMsg').innerText = 'चुकीची Key आहे. ₹299 भरून Key घ्या.';
   }
 }
-let savedLic = localStorage.getItem('poshan_lic');
-let expLic = localStorage.getItem('poshan_expiry');
-if(savedLic && VALID_HASHES.includes(Number(savedLic)) && expLic && Date.now() < Number(expLic)){
+// आधीपासून Activate आहे का + Expiry संपली का ते बघ
+let saved = localStorage.getItem('poshan_lic');
+let exp = localStorage.getItem('poshan_expiry');
+if(saved && VALID_KEYS.includes(saved) && exp && Date.now() < Number(exp)){
   document.getElementById('licenseBox').style.display='none';
 }
-async function checkLicense(){
-  let k = document.getElementById('licKey').value.trim().toUpperCase();
-  let h = await hashKey(k);
-  if(VALID_HASHES.includes(h)){
-    localStorage.setItem('poshan_lic', h);
-    localStorage.setItem('poshan_expiry', Date.now() + 365*24*60*60*1000);
-    document.getElementById('licenseBox').style.display='none';
-    alert('Activated! 1 वर्षासाठी चालू झालं');
-  } else { document.getElementById('licMsg').innerText = 'चुकीची Key आहे.'; }
-}
-let savedLic = localStorage.getItem('poshan_lic');
-let expLic = localStorage.getItem('poshan_expiry');
-if(savedLic && VALID_HASHES.includes(savedLic) && expLic && Date.now() < Number(expLic)){ document.getElementById('licenseBox').style.display='none'; }
+// Copy / Right Click बंद
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('copy', e => e.preventDefault());
 </script>
+  
 <div id="loginScreen" style="max-width:400px;margin:50px auto;background:#fff;padding:20px;border:2px solid #000;text-align:center">
   <h2>पोषण आहार - Login</h2>
   <div id="firebaseStatus" style="font-size:12px;color:#1565c0">🔄 Firebase जोडत आहे...</div>
@@ -124,6 +120,7 @@ document.addEventListener('copy', e => e.preventDefault());
   <hr>
   <button onclick="showRegister()" style="padding:8px;background:#2e7d32;color:#fff;border:0">नवीन शाळा नोंदणी</button>
 </div>
+
 <div id="registerScreen" style="display:none;max-width:400px;margin:50px auto;background:#fff;padding:20px;border:2px solid #000;text-align:center">
   <h2>नवीन शाळा नोंदणी</h2>
   <input id="regCode" placeholder="Code बनवा - उदा. PIMPALGAON" style="width:90%;padding:10px;margin:5px"><br>
@@ -132,7 +129,9 @@ document.addEventListener('copy', e => e.preventDefault());
   <input id="regPass" type="password" placeholder="Password ठेवा" style="width:90%;padding:10px;margin:5px"><br>
   <button onclick="registerSchool()" style="padding:10px 20px;background:#2e7d32;color:#fff;border:0;font-weight:bold">नोंदणी करा</button>
   <button onclick="showLogin()" style="padding:10px">परत</button>
+ </div>
 </div>
+
 <div id="mainApp" style="display:none;">
 <div class="page"><h2>प्रधानमंत्री पोषण शक्ती निर्माण योजना - <span id="headClass">इ. 1 ली ते 5 वी </span></h2>
 <h3> शाळा स्तरावर ठेवण्याची दैनंदिन खर्च नोंदवही </h3>
@@ -150,27 +149,71 @@ document.addEventListener('copy', e => e.preventDefault());
 <div class="c"><button class="btn g" onclick="addStock()">+ साहित्य ADD करा</button><button class="btn b" onclick="saveData()">💾 SAVE करा</button><button class="btn b" onclick="printBhag('view1','portrait')">🖨️भाग 1 PDF/PRINT</button>
 <button class="btn g" onclick="printBhag('view2','landscape')">🖨️भाग 2 PDF/PRINT</button>
 <button class="btn o" onclick="printBhag('view3','portrait')">🖨️भाग 3 PDF/PRINT</button></div>
+
 <div id="view1"><div class="wrap"><table><thead><tr><th>अ.क्र.</th><th>दिनांक</th><th>वार</th><th>पट संख्या</th><th>मागील शिल्लक</th><th>चालू प्राप्त</th><th>एकूण</th><th>लाभार्थी</th><th>शिजवलेला</th><th>परत / खराब</th><th>शिल्लक</th><th>स्वाक्षरी</th></tr></thead><tbody id="tbody1"></tbody><tfoot><tr class="total"><td colspan="3">एकूण</td><td id="p1Pat">0</td><td id="p1Open">0</td><td id="p1Recv">0</td><td id="p1TotalRice">0</td><td id="p1Up">0</td><td id="p1Cook">0</td><td id="p1Return">0</td><td id="p1Bal">0</td><td></td></tr></tfoot></table></div>
-<div class="printSign"><div>मुख्याध्यापक<br><span class="schoolName"></span></div><div>अध्यक्ष<br>शाळा व्यवस्थापन समिती<br><span class="schoolName"></span></div></div></div>
+<div class="printSign"><div>मुख्याध्यापक<br><span class="schoolName"></span></div><div>अध्यक्ष<br>शाळा व्यवस्थापन समिती<br><span class="schoolName"></span></div></div>
+</div>
+
 <div id="view2" style="display:none"><div class="c" style="background:#fff3e0"><button class="btn r" onclick="zeroAllRecv()">🚫 सर्व प्राप्त 0 करा</button><button class="btn g" onclick="resetOpenToPrev()">↩️ मागील शिल्लक आणा</button></div><div class="wrap"><table><thead><tr><th rowspan="2">अ.क्र.</th><th rowspan="2">दिनांक</th><th rowspan="2">वार</th><th rowspan="2">आठवडा</th><th rowspan="2">मेनू</th><th rowspan="2">पट</th><th rowspan="2">उपस्थिती</th><th colspan="18">वापरलेले साहित्य (kg)</th><th rowspan="2">खर्च ₹</th></tr><tr id="h2"></tr></thead><tbody id="tbody2"></tbody><tbody>
 <tr class="days"><td colspan="5">वापर दिवस</td><td id="dPat">0</td><td id="dUp">0</td><td id="day0"></td><td id="day1"></td><td id="day2"></td><td id="day3"></td><td id="day4"></td><td id="day5"></td><td id="day6"></td><td id="day7"></td><td id="day8"></td><td id="day9"></td><td id="day10"></td><td id="day11"></td><td id="day12"></td><td id="day13"></td><td id="day14"></td><td id="day15"></td><td id="day16"></td><td id="day17"></td><td></td></tr>
 <tr class="total"><td colspan="5">एकूण वापर</td><td id="tPat">0</td><td id="tUp">0</td><td id="t0"></td><td id="t1"></td><td id="t2"></td><td id="t3"></td><td id="t4"></td><td id="t5"></td><td id="t6"></td><td id="t7"></td><td id="t8"></td><td id="t9"></td><td id="t10"></td><td id="t11"></td><td id="t12"></td><td id="t13"></td><td id="t14"></td><td id="t15"></td><td id="t16"></td><td id="t17"></td><td id="tCost">0</td></tr>
 <tr class="total"><td colspan="5">शिल्लक</td><td colspan="2"></td><td id="b0"></td><td id="b1"></td><td id="b2"></td><td id="b3"></td><td id="b4"></td><td id="b5"></td><td id="b6"></td><td id="b7"></td><td id="b8"></td><td id="b9"></td><td id="b10"></td><td id="b11"></td><td id="b12"></td><td id="b13"></td><td id="b14"></td><td id="b15"></td><td id="b16"></td><td id="b17"></td><td></td></tr></tfoot></table></div>
-<div class="printSign"><div>मुख्याध्यापक<br><span class="schoolName"></span></div><div>अध्यक्ष<br>शाळा व्यवस्थापन समिती<br><span class="schoolName"></span></div></div></div>
+<div class="printSign"><div>मुख्याध्यापक<br><span class="schoolName"></span></div><div>अध्यक्ष<br>शाळा व्यवस्थापन समिती<br><span class="schoolName"></span></div></div>
+</div>
+
 <div id="view3" style="display:none">
 <div class="reportHead">प्रधानमंत्री पोषण शक्ती निर्माण योजना (<span id="headClass2">इ. 1 ली ते 5 वी</span>)<br>शाळेने केंद्रप्रमुखांना दरमहा १ तारखेपर्यंत द्यावयाचा अहवाल ( २ प्रतीत )</div>
-<div class="reportTop"><div><span id="schoolName2"></span> तालुका <span id="schoolTaluka"></span> जिल्हा : जालना<br>पटसंख्या - <span id="classLabel">इ १ ते ५</span> - <b id="rPatTop">0</b><br>महिन्यातील एकूण उपस्थित विद्यार्थी - <b id="rUpTop">0</b><br>तांदूळ प्राप्त दिनांक व पावती क्रमांक - <input id="riceReceipt"><br>धान्यादी वस्तू प्राप्त दिनांक व पावती क्रमांक - <input id="otherReceipt"><br>महिना <b id="monthNameOnly">नोव्हेंबर</b> <b id="yearTop">2026</b></div><div>एकूण कार्य दिवस :- <input type="number" id="workDays" class="smallInput" readonly><br><br>अन्न शिजवलेले दिवस :- <input type="number" id="cookDays" class="smallInput" readonly><div style="margin-top:22px; text-align:center; font-size:11px">जिल्हा : जालना<br>तालुका : जालना</div></div></div>
+<div class="reportTop">
+<div>
+<span id="schoolName2"></span> तालुका <span id="schoolTaluka"></span> जिल्हा : जालना<br>पटसंख्या - <span id="classLabel">इ १ ते ५</span> - <b id="rPatTop">0</b><br>
+महिन्यातील एकूण उपस्थित विद्यार्थी - <b id="rUpTop">0</b><br>
+तांदूळ प्राप्त दिनांक व पावती क्रमांक - <input id="riceReceipt"><br>
+धान्यादी वस्तू प्राप्त दिनांक व पावती क्रमांक - <input id="otherReceipt"><br>
+महिना <b id="monthNameOnly">नोव्हेंबर</b> <b id="yearTop">2026</b>
+</div>
+<div>
+एकूण कार्य दिवस :- <input type="number" id="workDays" class="smallInput" readonly><br><br>
+अन्न शिजवलेले दिवस :- <input type="number" id="cookDays" class="smallInput" readonly>
+<div style="margin-top:22px; text-align:center; font-size:11px">जिल्हा : जालना<br>तालुका : जालना</div>
+</div>
+</div>
 <div class="wrap"><table class="r3table" style="table-layout:fixed; width:100%;"><thead><tr><th>अ क्र</th><th>वस्तूचे नाव</th><th>मागील शिल्लक (Kg)</th><th>चालू प्राप्त (Kg)</th><th>उसनवार</th><th>एकूण (Kg)</th><th>वापर (Kg)</th><th>परत</th><th>शिल्लक (Kg)</th><th>पुढील मागणी (Kg)</th><th>शेरा</th></tr><tr><th>1</th><th>2</th><th>3</th><th>4</th><th></th><th>5</th><th>6</th><th></th><th>7</th><th>8</th><th>9</th></tr></thead><tbody id="tbody3"></tbody></table></div>
-<div class="r3note">मागील नोंदवताना शाळेकडे वीस दिवसांचा साठा शिल्लक राहील याची दक्षता घेऊन मागणी नोंदवावी.</div>
-<div class="calcBox"><div style="display:flex; gap:10px; align-items:flex-start"><div style="flex:1; line-height:28px"><div>1) महिन्यातील ताटांची संख्या :- <b id="tatCount" style="border:2px solid #000; padding:2px 10px">0</b></div><div>2) इंधन व भाजीपाल्यासाठी खर्च केलेले अनुदान रुपये :- <b id="totalAnudan">0</b> <span id="darShow" style="display:none"></span></div><div>3) स्वयंपाकी तथा मदतनीस मानधन रुपये :-<br>स्वयंपाकी आणि मदतनीस संख्या <input type="number" id="cookCount" value="1" min="0" oninput="calcMandhan()" style="width:60px;padding:4px;text-align:center;font-weight:bold"> x 2500 = <b id="totalmandhan">2500</b></div></div><div style="width:320px; flex-shrink:0"><table class="calcTable" style="width:100%"><tr><th>भाजीपाला</th><th>इंधन</th><th>पू.आहार</th><th>एकूण</th></tr><tr><td><input type="number" id="percVeg" value="40" style="width:50px;border:0;text-align:center;font-weight:bold" oninput="calcStamp()"> %</td><td><input type="number" id="percFuel" value="31" style="width:50px;border:0;text-align:center;font-weight:bold" oninput="calcStamp()"> %</td><td><input type="number" id="percPurak" value="29" style="width:50px;border:0;text-align:center;font-weight:bold" oninput="calcStamp()"> %</td><td>100 %</td></tr><tr><td id="amtVeg">0</td><td id="amtFuel">0</td><td id="amtPurak">0</td><td id="amtTotal">0</td></tr></table><div style="display:none"><span id="rateShow"></span><span id="calcInfo"></span><span id="mLabelTop"></span></div></div></div></div>
-<div style="margin-top:8px">प्रमाणित करण्यात येते कि वर नमूद केलेली माहिती दैनंदिन नोंदवहीवरून घेतलेली आहे.</div>
-<div style="display:flex; justify-content:space-between; margin-top:15px; font-size:12px"><div>दिनांक :- <input type="date" id="dateInput"></div><div>मुख्याध्यापक<br><span class="schoolName"></span></div><div>अध्यक्ष<br>शाळा व्यवस्थापन समिती<br><span class="schoolName"></span></div></div></div>
+<div class="r3note">मागील नोंदवताना शाळेकडे वीस दिवसांचा साठा शिल्लक राहील याची दक्षता घेऊन मागणी नोंदवावी. आवश्यकतेपेक्षा जास्त साठा करून धान्य खराब होणार नाही याची दक्षता घ्यावी.</div>
+<div class="calcBox">
+<div style="display:flex; gap:10px; align-items:flex-start">
+<div style="flex:1; line-height:28px">
+<div>1) महिन्यातील ताटांची संख्या :- <b id="tatCount" style="border:2px solid #000; padding:2px 10px">0</b></div>
+<div>2) इंधन व भाजीपाल्यासाठी खर्च केलेले अनुदान रुपये :- <b id="totalAnudan">0</b> <span id="darShow" style="display:none"></span></div>
+<div>3) स्वयंपाकी तथा मदतनीस मानधन रुपये :-
+<br>स्वयंपाकी आणि मदतनीस संख्या <input type="number" id="cookCount" value="1" min="0" oninput="calcMandhan()" style="width:60px;padding:4px;text-align:center;font-weight:bold"> x 2500 = <b id="totalmandhan">2500</b>
+</div>
+</div>
+<div style="width:320px; flex-shrink:0">
+<table class="calcTable" style="width:100%">
+<tr><th>भाजीपाला</th><th>इंधन</th><th>पू.आहार</th><th>एकूण</th></tr>
+<tr><td><input type="number" id="percVeg" value="40" style="width:50px;border:0;text-align:center;font-weight:bold" oninput="calcStamp()"> %</td><td><input type="number" id="percFuel" value="31" style="width:50px;border:0;text-align:center;font-weight:bold" oninput="calcStamp()"> %</td><td><input type="number" id="percPurak" value="29" style="width:50px;border:0;text-align:center;font-weight:bold" oninput="calcStamp()"> %</td><td>100 %</td></tr>
+<tr><td id="amtVeg">0</td><td id="amtFuel">0</td><td id="amtPurak">0</td><td id="amtTotal">0</td></tr>
+</table>
+<div style="display:none"><span id="rateShow"></span><span id="calcInfo"></span><span id="mLabelTop"></span></div></div>
+</div>
+</div>
+<div style="margin-top:8px">प्रमाणित करण्यात येते कि वर नमूद केलेली माहिती दैनंदिन नोंदवहीवरून घेतलेली आहे. ती तपासली आहे व बरोबर आहे.</div>
+<div style="display:flex; justify-content:space-between; margin-top:15px; font-size:12px"><div>दिनांक :- <input type="date" id="dateInput"></div><div>मुख्याध्यापक<br><span class="schoolName"></span></div><div>अध्यक्ष<br>शाळा व्यवस्थापन समिती<br><span class="schoolName"></span></div></div>
+</div>
 <div class="sign" id="sign1"><div>मुख्याध्यापक<br><span id="sSchool2"></span></div><div>अध्यक्ष<br>शाळा व्यवस्थापन समिती</div></div>
-</div></div>
+</div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, doc, setDoc, getDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const firebaseConfig = { apiKey: "AIzaSyCfEZGSV9TpjiYA5Dwu5sEwcfAvenOhAJ4", authDomain: "poshan-shakti.firebaseapp.com", projectId: "poshan-shakti", storageBucket: "poshan-shakti.firebasestorage.app", messagingSenderId: "107720839056", appId: "1:107720839056:web:56a4085e821c9de06c6d15", measurementId: "G-01RVHQC1B0" };
+const firebaseConfig = {
+  apiKey: "AIzaSyCfEZGSV9TpjiYA5Dwu5sEwcfAvenOhAJ4",
+  authDomain: "poshan-shakti.firebaseapp.com",
+  projectId: "poshan-shakti",
+  storageBucket: "poshan-shakti.firebasestorage.app",
+  messagingSenderId: "107720839056",
+  appId: "1:107720839056:web:56a4085e821c9de06c6d15",
+  measurementId: "G-01RVHQC1B0"
+};
 const fbApp = initializeApp(firebaseConfig);
 const db = getFirestore(fbApp);
 window._db = db; window._fb = {collection, doc, setDoc, getDoc, getDocs, query, where};
@@ -178,55 +221,103 @@ document.getElementById('firebaseStatus').innerText = "✅ Firebase जोडल
 window._firebaseReady = true;
 </script>
 <script>
+  // ===== FIREBASE + LOCAL - MULTI SCHOOL LOGIN =====
 function showRegister(){ document.getElementById('loginScreen').style.display='none'; document.getElementById('registerScreen').style.display='block'; }
 function showLogin(){ document.getElementById('registerScreen').style.display='none'; document.getElementById('loginScreen').style.display='block'; }
+
 async function registerSchool(){
   let code=document.getElementById('regCode').value.trim().toUpperCase();
   let name=document.getElementById('regName').value.trim();
   let taluka=document.getElementById('regTaluka').value.trim();
   let pass=document.getElementById('regPass').value.trim();
   if(!code||!name||!pass){ alert('सगळी माहिती भरा'); return; }
-  let passHash = await hashKey(pass);
+  // 1. Local पण ठेव - जुना Code चालू राहील
   let all=JSON.parse(localStorage.getItem('allSchools')||'{}');
   if(all[code]){ alert('हा Code आधीच आहे'); return; }
-  all[code]={name:name, taluka:taluka, pass:passHash};
+  all[code]={name:name, taluka:taluka, pass:pass};
   localStorage.setItem('allSchools', JSON.stringify(all));
-  try{ if(window._db){ const {doc, setDoc} = window._fb; await setDoc(doc(window._db, "schools", code), {schoolId:code, name:name, taluka:taluka, password:passHash, created: new Date().toISOString()}); } }catch(e){ console.log("Firebase register error", e); }
-  alert('नोंदणी झाली! आता Login करा ✅'); showLogin();
+  // 2. Firebase मध्ये पण टाक
+  try{
+    if(window._db){
+      const {collection, doc, setDoc} = window._fb;
+      await setDoc(doc(window._db, "schools", code), {schoolId:code, name:name, taluka:taluka, password:pass, created: new Date().toISOString()});
+    }
+  }catch(e){ console.log("Firebase register error", e); }
+  alert('नोंदणी झाली! आता Login करा - Firebase मध्ये पण Save झालं ✅');
+  showLogin();
 }
 async function login(){
   let code=document.getElementById('schoolCode').value.trim().toUpperCase();
   let pass=document.getElementById('schoolPass').value.trim();
-  let passHash = await hashKey(pass);
   let all=JSON.parse(localStorage.getItem('allSchools')||'{}');
+  // आधी Firebase मधून बघ
   try{
     if(window._db){
       const {doc, getDoc} = window._fb;
       let snap = await getDoc(doc(window._db, "schools", code));
       if(snap.exists()){
         let d = snap.data();
-        if(d.password===passHash || d.password===pass){
-          all[code]={name:d.name, taluka:d.taluka, pass:passHash};
+        if(d.password===pass){
+          all[code]={name:d.name, taluka:d.taluka, pass:d.password};
           localStorage.setItem('allSchools', JSON.stringify(all));
           localStorage.setItem('currentSchool', code);
-          await loadFromFirebase(code); location.reload(); return;
+          await loadFromFirebase(code);
+          location.reload(); return;
         } else { alert('Password चुकला!'); return; }
       }
     }
   }catch(e){ console.log("Firebase login error", e); }
-  if(all[code] && (all[code].pass===passHash || all[code].pass===pass)){ localStorage.setItem('currentSchool', code); location.reload(); } else alert('Code किंवा Password चुकला!');
+  // Firebase नसेल तर जुना Local Login
+  if(all[code] && all[code].pass===pass){
+    localStorage.setItem('currentSchool', code);
+    location.reload();
+  } else alert('Code किंवा Password चुकला!');
 }
 function logout(){ localStorage.removeItem('currentSchool'); location.reload(); }
-function getSchool(){ let code=localStorage.getItem('currentSchool'); let all=JSON.parse(localStorage.getItem('allSchools')||'{}'); return all[code] || null; }
-async function loadFromFirebase(code){
-  try{ if(!window._db) return; const {doc, getDoc} = window._fb; let snap = await getDoc(doc(window._db, "poshanData", code)); if(snap.exists()){ let fbData = snap.data().data || {}; localStorage.setItem('poshanDays_'+code, JSON.stringify(fbData)); if(snap.data().menuSets) localStorage.setItem('poshanMenuSetsDays_'+code, JSON.stringify(snap.data().menuSets)); } }catch(e){ console.log("load error", e); }
+function getSchool(){
+  let code=localStorage.getItem('currentSchool');
+  let all=JSON.parse(localStorage.getItem('allSchools')||'{}');
+  return all[code] || null;
 }
+// Firebase वरून डेटा आणा
+async function loadFromFirebase(code){
+  try{
+    if(!window._db) return;
+    const {doc, getDoc} = window._fb;
+    let snap = await getDoc(doc(window._db, "poshanData", code));
+    if(snap.exists()){
+      let fbData = snap.data().data || {};
+      localStorage.setItem('poshanDays_'+code, JSON.stringify(fbData));
+      if(snap.data().menuSets) localStorage.setItem('poshanMenuSetsDays_'+code, JSON.stringify(snap.data().menuSets));
+    }
+  }catch(e){ console.log("load error", e); }
+}
+// Firebase वर डेटा पाठवा
 async function saveToFirebase(){
-  try{ let code = localStorage.getItem('currentSchool'); if(!code || !window._db) return; const {doc, setDoc} = window._fb; let allData = JSON.parse(localStorage.getItem('poshanDays_'+code)||'{}'); let menuSetsLocal = JSON.parse(localStorage.getItem('poshanMenuSetsDays_'+code)||'null'); await setDoc(doc(window._db, "poshanData", code), { schoolId: code, data: allData, menuSets: menuSetsLocal, updatedAt: new Date().toISOString() }, {merge:true}); let el = document.getElementById('cloudStatus'); if(el) el.innerText = "☁️ Firebase मध्ये Save झालं ✅ " + new Date().toLocaleTimeString('mr-IN'); }catch(e){ console.log("save firebase error", e); }
+  try{
+    let code = localStorage.getItem('currentSchool');
+    if(!code || !window._db) return;
+    const {doc, setDoc} = window._fb;
+    let allData = JSON.parse(localStorage.getItem('poshanDays_'+code)||'{}');
+    let menuSetsLocal = JSON.parse(localStorage.getItem('poshanMenuSetsDays_'+code)||'null');
+    await setDoc(doc(window._db, "poshanData", code), { schoolId: code, data: allData, menuSets: menuSetsLocal, updatedAt: new Date().toISOString() }, {merge:true});
+    let el = document.getElementById('cloudStatus'); if(el) el.innerText = "☁️ Firebase मध्ये Save झालं ✅ " + new Date().toLocaleTimeString('mr-IN');
+  }catch(e){ console.log("save firebase error", e); }
 }
 window.addEventListener('DOMContentLoaded', ()=>{
   let s=getSchool();
-  if(!s){ document.getElementById('mainApp').style.display='none'; document.getElementById('loginScreen').style.display='block'; } else { document.getElementById('loginScreen').style.display='none'; document.getElementById('mainApp').style.display='block'; document.getElementById('schoolName').innerText=s.name; document.getElementById('schoolName2').innerText=s.name; document.getElementById('schoolTaluka').innerText=s.taluka; document.getElementById('school').value=s.name; document.querySelectorAll('.schoolName').forEach(e=>e.innerText=s.name); }
+  if(!s){
+    document.getElementById('mainApp').style.display='none';
+    document.getElementById('loginScreen').style.display='block';
+  } else {
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('mainApp').style.display='block';
+    document.getElementById('schoolName').innerText=s.name;
+    document.getElementById('schoolName2').innerText=s.name;
+    document.getElementById('schoolTaluka').innerText=s.taluka;
+    document.getElementById('school').value=s.name;
+    document.querySelectorAll('.schoolName').forEach(e=>e.innerText=s.name);
+  }
 });
 const ITEMS=[{name:'तांदूळ'},{name:'मूगडाळ'},{name:'तूरडाळ'},{name:'मसूरडाळ'},{name:'मटकी'},{name:'मूग'},{name:'चवळी'},{name:'हरभरा'},{name:'वाटाणा'},{name:'सोयाबीन वडी'},{name:'मोहरी'},{name:'हळद'},{name:'तिखट मसाला'},{name:'सोयाबीन तेल'},{name:'मीठ'},{name:'मिरची पावडर'},{name:'भाजी पाला'},{name:'पूरक आहार'}];
 const REPORT_ORDER=[0,1,2,3,4,8,7,5,6,13,15,11,12,10,14,9];
@@ -237,14 +328,12 @@ let MENU=MENU_15; const MENU_LIST=Object.keys(MENU_15).filter(x=>x);
 let war=['रवि','सोम','मंगळ','बुध','गुरु','शुक्र','शनि'];
 let menuSets={A:{1:'व्हेजिटेबल पुलाव',2:'मसाले भात',3:'मूगडाळ खिचडी',4:'चवळी खिचडी',5:'चणा पुलाव',6:'मटकी उसळ भात'},B:{1:'मटार पुलाव',2:'सोयाबीन पुलाव',3:'मसूरी पुलाव',4:'मूग शेवग्याचे वरण-भात',5:'मटकी उसळ भात',6:'व्हेजिटेबल पुलाव'}};
 let _sc = localStorage.getItem('currentSchool')||'MANEGAV';
-let savedSets=JSON.parse(localStorage.getItem('poshanMenuSetsDays_'+_sc)||'null'); if(savedSets) menuSets=savedSets;
-function getWeek(day){ return Math.ceil(day/7); }
+let savedSets=JSON.parse(localStorage.getItem('poshanMenuSetsDays_'+_sc)||'null'); if(savedSets) menuSets=savedSets;function getWeek(day){ return Math.ceil(day/7); }
 function getMenuFor(day, weekday){ if(weekday==0) return ''; let w=getWeek(day); let set=(w==1||w==3||w==5)?'A':'B'; return menuSets[set][weekday]||''; }
-function buildMenuSetsUI(){ ['A','B'].forEach(set=>{ for(let wd=1; wd<=6; wd++){ let sel=document.getElementById(set+'-'+wd); if(!sel) continue; sel.innerHTML=MENU_LIST.map(m=>`<option ${m==menuSets[set][wd]?'selected':''}>${m}</option>`).join(''); sel.onchange=()=>{ menuSets[set][wd]=sel.value; localStorage.setItem('poshanMenuSetsDays_'+(localStorage.getItem('currentSchool')||'MANEGAV'),JSON.stringify(menuSets)); render(); }; } }); }
+function buildMenuSetsUI(){ ['A','B'].forEach(set=>{ for(let wd=1; wd<=6; wd++){ let sel=document.getElementById(set+'-'+wd); sel.innerHTML=MENU_LIST.map(m=>`<option ${m==menuSets[set][wd]?'selected':''}>${m}</option>`).join(''); sel.onchange=()=>{ menuSets[set][wd]=sel.value; localStorage.setItem('poshanMenuSetsDays_'+(localStorage.getItem('currentSchool')||'MANEGAV'),JSON.stringify(menuSets)); render(); }; } }); }
 function changeClass(){ let cg=document.getElementById('classGroup').value; MENU = (cg=='6-8'? MENU_68 : MENU_15); document.getElementById('headClass').innerText = (cg=='6-8'? 'इ. 6 वी ते 8 वी' : 'इ. 1 ली ते 5 वी'); document.getElementById('headClass2').innerText = document.getElementById('headClass').innerText; document.getElementById('classLabel').innerText = (cg=='6-8'? 'इ ६ ते ८' : 'इ १ ते ५'); let rate = (cg=='6-8'? '3.88' : '2.59'); document.getElementById('perCost').value = rate; document.getElementById('rateShow').innerText = rate; document.getElementById('darShow').innerText = rate; localStorage.setItem('poshanClass_'+(localStorage.getItem('currentSchool')||'MANEGAV'),cg); render(); }
-// SECURE DEFAULT - 0 पासून सुरू, जुना मानेगाव डेटा नाही
-const DEFAULT={open:ITEMS.map(()=>0),recv:ITEMS.map(()=>0),recvByDate:{},returnByDate:{},usnvar:ITEMS.map(()=>0),returnBack:ITEMS.map(()=>0),rows:{},workDays:0,cookDays:0};
-let data=JSON.parse(localStorage.getItem('poshanDays_'+(localStorage.getItem('currentSchool')||'MANEGAV'))||'{}');
+const DEFAULT={open:[21.600,44.330,0.260,0.300,17.867,1.840,0.380,9.028,0.366,-5.9622,36.429,-2.257,2.430,5.5218,13.825,0.5568,2.430,0],recv:[200,11,3,5,9,20,7,3,7,3,7,0.4,0,0.4,18,0.5,0,0],recvByDate:{1:200},returnByDate:{},usnvar:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],returnBack:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],rows:{1:{pat:124,up:124},3:{pat:124,up:124},4:{pat:124,up:124},5:{pat:125,up:125},6:{pat:125,up:125},7:{pat:123,up:123},8:{pat:129,up:129},10:{pat:119,up:119},11:{pat:129,up:129},12:{pat:120,up:120},13:{pat:120,up:120},14:{pat:120,up:120},17:{pat:129,up:129},18:{pat:129,up:129},19:{pat:129,up:129},20:{pat:118,up:118},21:{pat:120,up:120},22:{pat:120,up:120},24:{pat:120,up:120},25:{pat:121,up:121},27:{pat:121,up:121},29:{pat:121,up:121},31:{pat:123,up:123}},workDays:23,cookDays:23};
+let data=JSON.parse(localStorage.getItem('poshanDays_'+(localStorage.getItem('currentSchool')||'MANEGAV'))||'{}');if(!data['2026-7']){ data['2026-7']=JSON.parse(JSON.stringify(DEFAULT)); localStorage.setItem('poshanDays_'+(localStorage.getItem('currentSchool')||'MANEGAV'),JSON.stringify(data)); }
 function key(){return document.getElementById('classGroup').value+'-'+document.getElementById('year').value+'-'+document.getElementById('month').value}
 function prevKey(){let m=+document.getElementById('month').value,y=+document.getElementById('year').value; if(m==0){m=11;y--}else m--; return document.getElementById('classGroup').value+'-'+y+'-'+m}
 function calcUsedAndDays(D,y,m){ let used=ITEMS.map(()=>0), days=ITEMS.map(()=>0), daysUp=ITEMS.map(()=>0); for(let d in D.rows){ let r=D.rows[d], up=+r.up||0; if(!up) continue; let dt=new Date(y,m,parseInt(d)); let menu=getMenuFor(parseInt(d),dt.getDay()); let rates=MENU[menu]||MENU['']; rates.forEach((rate,i)=>{ if(rate>0){ days[i]++; daysUp[i]+=up; used[i]+=up*rate; } }); } return {used,days,daysUp}; }
@@ -259,7 +348,7 @@ function render(){
  if(!data[k]){ let prevBal=calcPrevBalance(prevKey()); data[k]={open:prevBal||ITEMS.map(()=>0),recv:ITEMS.map(()=>0),recvByDate:{},returnByDate:{},usnvar:ITEMS.map(()=>0),returnBack:ITEMS.map(()=>0),rows:{},workDays:23,cookDays:23}; }
  let D=data[k]; if(!D.returnByDate) D.returnByDate={};
  let open=getOpen(y,m), perCost=parseFloat(document.getElementById('perCost').value||2.59);
- let sc=document.getElementById('school').value;
+ let sc=document.getElementById('school').value;Text=document.getElementById('school').value;
  document.querySelectorAll('.schoolName').forEach(el=>el.innerText=document.getElementById('school').value);
  let mName=document.getElementById('month').options[m].text; document.getElementById('mLabelTop').innerText=mName; document.getElementById('yearTop').innerText=y; document.getElementById('monthNameOnly').innerText=mName;
  let daysInMonth=new Date(y,m+1,0).getDate(); let calc=calcUsedAndDays(D,y,m), used=calc.used, days=calc.days, daysUp=calc.daysUp, tPat=0,tUp=0,tCost=0, workCount=0, cookCount=0;
@@ -268,7 +357,8 @@ function render(){
  for(let d=1; d<=daysInMonth; d++){
    let dt=new Date(y,m,d), row=D.rows[d]||{pat:'',up:''}; let wd=dt.getDay();
    let pat=+row.pat||0, up=+row.up||0;
-   if(pat>0) workCount++; if(up>0) cookCount++;
+   if(pat>0) workCount++;
+   if(up>0) cookCount++;
    let todayRice=r3(D.recvByDate[d]||0); riceRecv=r3(riceRecv+todayRice);
    let retDay=r3(+(D.returnByDate[d]||0)); totalReturn=r3(totalReturn+retDay);
    let total=0, cook=0, bal=balRice; let totShow='', cookShow='', balShow='';
@@ -277,10 +367,17 @@ function render(){
    let magilShow = (d==1) ? `<input id="open-0" type="text" inputmode="decimal" value="${open[0]}" oninput="updOpen(this.value)" style="background:#fff8c5;font-weight:bold;">` : '';
    let chaluShow = `<input id="recvDate-${d}" type="text" inputmode="decimal" value="${todayRice?todayRice:''}" oninput="updRecvDate(${d},this.value)" style="background:#e8f5e9;font-weight:bold;">`;
    let tr=document.createElement('tr');
-   tr.innerHTML=`<td>${d}</td><td>${String(d).padStart(2,'0')}-${String(m+1).padStart(2,'0')}-${y}</td><td>${war[wd]}</td><td><input id="pat-${d}" type="text" inputmode="numeric" value="${row.pat||''}" oninput="updPat(${d},this.value)" onblur="fillDownPat(${d})"></td><td>${magilShow}</td><td>${chaluShow}</td><td id="tot-${d}">${totShow}</td><td><input id="up-${d}" type="text" inputmode="numeric" value="${row.up||''}" oninput="updUp(${d},this.value)"></td><td id="cook-${d}">${cookShow}</td><td><input id="ret-${d}" type="text" inputmode="decimal" value="${D.returnByDate[d]||''}" oninput="updReturn(${d},this.value)"></td><td id="bal-${d}"><b>${balShow}</b></td><td></td>`;
+   tr.innerHTML=`<td>${d}</td><td>${String(d).padStart(2,'0')}-${String(m+1).padStart(2,'0')}-${y}</td><td>${war[wd]}</td>
+   <td><input id="pat-${d}" type="text" inputmode="numeric" value="${row.pat||''}" oninput="updPat(${d},this.value)" onblur="fillDownPat(${d})"></td>
+   <td>${magilShow}</td><td>${chaluShow}</td><td id="tot-${d}">${totShow}</td>
+   <td><input id="up-${d}" type="text" inputmode="numeric" value="${row.up||''}" oninput="updUp(${d},this.value)"></td>
+   <td id="cook-${d}">${cookShow}</td>
+   <td><input id="ret-${d}" type="text" inputmode="decimal" value="${D.returnByDate[d]||''}" oninput="updReturn(${d},this.value)"></td>
+   <td id="bal-${d}"><b>${balShow}</b></td><td></td>`;
    tb1.appendChild(tr);
  }
- document.getElementById('workDays').value = workCount; document.getElementById('cookDays').value = cookCount;
+ document.getElementById('workDays').value = workCount;
+ document.getElementById('cookDays').value = cookCount;
  D.workDays = workCount; D.cookDays = cookCount;
  document.getElementById('p1Pat').innerText=tPat; document.getElementById('p1Open').innerText=open[0].toFixed(3); document.getElementById('p1Recv').innerText=riceRecv.toFixed(3); document.getElementById('p1TotalRice').innerText=(open[0]+riceRecv).toFixed(3); document.getElementById('p1Up').innerText=tUp; document.getElementById('p1Cook').innerText=totalCook.toFixed(3); document.getElementById('p1Return').innerText=totalReturn?totalReturn.toFixed(3):''; document.getElementById('p1Bal').innerText=balRice.toFixed(3);
  document.getElementById('h2').innerHTML=ITEMS.map(it=>`<th>${it.name}</th>`).join('');
@@ -318,18 +415,53 @@ document.getElementById('school').addEventListener('input',()=>{saveSilent(); re
 document.getElementById('month').value='10'; document.getElementById('year').value='2026'; updateSignDate(); calcMandhan();
 let savedClass=localStorage.getItem('poshanClass')||'1-5'; document.getElementById('classGroup').value=savedClass; changeClass();
 buildMenuSetsUI(); showTab(1);
-function updateSignDate(){ try{ let m = parseInt(document.getElementById('month').value); let y = parseInt(document.getElementById('year').value); if(isNaN(m) || isNaN(y)) return; let lastDay = new Date(y, m+1, 0).getDate(); let mm = String(m+1).padStart(2,'0'); let dd = String(lastDay).padStart(2,'0'); let dEl = document.getElementById('dateInput'); if(dEl) dEl.value = y + '-' + mm + '-' + dd; }catch(e){} }
-function calcMandhan(){ try{ let c = parseInt(document.getElementById('cookCount')?.value) || 0; let tt = document.getElementById('totalmandhan'); if(tt) tt.innerText = c * 2500; }catch(e){} }
+function updateSignDate(){
+  try{
+    let m = parseInt(document.getElementById('month').value);
+    let y = parseInt(document.getElementById('year').value);
+    if(isNaN(m) || isNaN(y)) return;
+    let lastDay = new Date(y, m+1, 0).getDate();
+    let mm = String(m+1).padStart(2,'0');
+    let dd = String(lastDay).padStart(2,'0');
+    let dEl = document.getElementById('dateInput');
+    if(dEl) dEl.value = y + '-' + mm + '-' + dd;
+  }catch(e){}
+}
+function calcMandhan(){
+  try{
+    let c = parseInt(document.getElementById('cookCount')?.value) || 0;
+    let tt = document.getElementById('totalmandhan');
+    if(tt) tt.innerText = c * 2500;
+  }catch(e){}
+}
 function printBhag(id, mode){
-  let bhagNo = id.replace(/[^0-9]/g, ''); if(!bhagNo) bhagNo = id;
-  let varg = '1-5'; let cg = document.getElementById('classGroup'); if(cg && cg.value.includes('6')) { varg = '6-8'; }
+  let bhagNo = id.replace(/[^0-9]/g, '');
+  if(!bhagNo) bhagNo = id;
+  let varg = '1-5';
+  let cg = document.getElementById('classGroup');
+  if(cg && cg.value.includes('6')) {
+    varg = '6-8';
+  }
   let oldTitle = document.title;
-  let schoolNameNow = document.getElementById('schoolName').innerText || document.getElementById('school').value || 'शाळा';
-  document.title = schoolNameNow + ' ' + varg + ' भाग ' + bhagNo;
-  let old = document.getElementById('printModeStyle'); if(old) old.remove();
-  let st = document.createElement('style'); st.id = 'printModeStyle'; st.innerHTML = '@page { size: A4 ' + mode + ' }'; document.head.appendChild(st);
-  document.body.classList.remove('print-view1','print-view2','print-view3'); document.body.classList.add('print-'+id); document.body.classList.add(mode);
+  document.title = 'प्रा शा मानेगाव खा ' + varg + ' भाग ' + bhagNo;
+  let old = document.getElementById('printModeStyle');
+  if(old) old.remove();
+  let st = document.createElement('style');
+  st.id = 'printModeStyle';
+  st.innerHTML = '@page { size: A4 ' + mode + ' }';
+  document.head.appendChild(st);
+  document.body.classList.remove('print-view1','print-view2','print-view3');
+  document.body.classList.add('print-'+id);
+  document.body.classList.add(mode);
   setTimeout(()=>window.print(), 200);
-  window.onafterprint = function(){ document.title = oldTitle; document.body.classList.remove('print-view1','print-view2','print-view3'); };
+  window.onafterprint = function(){
+    document.title = oldTitle;
+    document.body.classList.remove('print-view1','print-view2','print-view3');
+    let cur = document.getElementById('view2').style.display;
+  };
+}
+</script><script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js');
 }
 </script></body></html>
