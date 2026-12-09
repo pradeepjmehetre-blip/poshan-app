@@ -88,7 +88,13 @@ td input,td select{width:100%;border:0;text-align:center;padding:3px;font-size:1
   </div>
 </div>
 <script>
-const VALID_KEYS = ["POSHAN-JALNA-299-2026-A1","POSHAN-JALNA-299-2026-B2","POSHAN-JALNA-299-2026-C3","POSHAN-JALNA-299-2026-D4","POSHAN-JALNA-299-2026-E5"];
+const VALID_KEYS = ["const VALID_HASHES = [
+  "a19da0079c1e6000ebb300fb626807a9a2658555e4cb5fb6071b63709107a0b1",
+  "7370a2443d55e65eff72f34166e67ce7c74239560c3935c252cf0ee4a9a08d3f",
+  "f841be7ca69f995403c68a959270456f512d8d36f2c061068425d57a4d0e127c",
+  "bb057a8e004f4ac6f217afec847295fdf38768681f2036ca52906b370925",
+  "896cea920e20bdb6f95213b637bc5c4d6cedd71a3ec05c6a0aa088e7baa6fda0"
+];"];
 function checkLicense(){
   let k = document.getElementById('licKey').value.trim().toUpperCase();
   if(VALID_KEYS.includes(k)){
