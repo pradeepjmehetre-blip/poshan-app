@@ -1,20 +1,22 @@
 {
   "name": "Poshan Shakti",
   "short_name": "Poshan",
-  "start_url": "./index.html",
+  "start_url": ".",
+  "scope": ".",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#1565c0",
+  "description": "Poshan Shakti App",
   "icons": [
     {
       "src": "icon-192.jpg",
-      "sizes": "192x192",
+      "sizes": "any",
       "type": "image/jpeg",
       "purpose": "any"
     },
     {
       "src": "icon-512.jpg",
-      "sizes": "512x512",
+      "sizes": "any",
       "type": "image/jpeg",
       "purpose": "any"
     }
